@@ -94,6 +94,12 @@ export class CPU {
   };
 
   /**
+   * This function is called before handling an interrupt. Useful for clearing sleep
+   * states.
+   */
+  onBeforeInterrupt = () => {};
+
+  /**
    * Program counter
    */
   pc: u32 = 0;
@@ -291,6 +297,7 @@ export class CPU {
     const { nextInterrupt } = this;
     if (this.interruptsEnabled && nextInterrupt >= 0) {
       const interrupt = this.pendingInterrupts[nextInterrupt]!;
+      this.onBeforeInterrupt();
       avrInterrupt(this, interrupt.address);
       if (!interrupt.constant) {
         this.clearInterrupt(interrupt);
